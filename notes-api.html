@@ -1,62 +1,49 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>Notes API | Mohammad Elshaer</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <style>
-    * { box-sizing: border-box; }
-    body { font-family: Arial, sans-serif; margin: 32px; line-height: 1.6; color:#111; }
-    .container { max-width: 900px; margin: auto; }
-    h1 { text-align: center; margin-bottom: 6px; }
-    .sub { text-align:center; color:#555; margin-top:0; }
-    img { max-width: 100%; border-radius: 8px; margin: 14px 0; }
-    a { color:#0366d6; text-decoration: none; }
-    .pill { display:inline-block; padding:6px 10px; border:1px solid #e0e0e0; border-radius:999px; margin:4px 6px 0 0; font-size:.9rem; color:#333; }
-    .nav { margin-top: 18px; }
-  </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Serverless Notes API | Mohammad Elshaer</title>
+  <meta name="description" content="How I used API Gateway, a Python Lambda function and DynamoDB to save and retrieve notes.">
+  <link rel="stylesheet" href="notes.css">
 </head>
 <body>
-  <div class="container">
-    <p><a href="index.html">⬅ Back to Portfolio</a></p>
+  <nav aria-label="Portfolio">
+    <a href="https://melshae2.github.io/">Mohammad Elshaer</a>
+    <a href="https://melshae2.github.io/#work">All projects &rarr;</a>
+  </nav>
+  <main>
+    <p class="kicker">AWS &nbsp; / &nbsp; August 2025</p>
+    <h1>Serverless Notes API</h1>
+    <p class="lead">I built a Python API that saves a note and retrieves it by ID. To check that the write persisted, I created a note in Postman, opened it in a browser and compared both responses with the record in DynamoDB.</p>
+    <figure>
+      <a href="notes-architecture.png" aria-label="Open the full-size architecture diagram"><img width="1800" height="940" src="notes-architecture.png" alt="A client sends requests through API Gateway to a Python Lambda function that reads and writes notes in DynamoDB."></a>
+    </figure>
+    <h2>How a request moves through AWS</h2>
+    <p>API Gateway routes both requests to one Lambda function. The Python handler checks the route, validates the input and uses DynamoDB to store or retrieve the note.</p>
+    <h2>1. Create a note</h2>
+    <p>I sent a JSON body to <code>POST /notes</code>. The function rejects invalid JSON or an empty note with a <code>400</code> response. For a valid note, it generates a UUID, writes the item and returns <code>201 Created</code>.</p>
+    <pre><code>POST /notes
+{ "content": "hello from postman" }
 
-    <h1>Notes API</h1>
-    <p class="sub"><strong>Tech Stack:</strong>
-      <span class="pill">AWS Lambda</span>
-      <span class="pill">API Gateway</span>
-      <span class="pill">DynamoDB</span>
-      <span class="pill">Python</span>
-    </p>
+201 Created
+{
+  "NotesID": "c99c5fd9-6392-46cf-9bd9-23072a7015ee",
+  "content": "hello from postman"
+}</code></pre>
+    <h2>2. Read it back</h2>
+    <p>I used the returned <code>NotesID</code> in the request path. The function looked up that key in the table and returned the same content.</p>
+    <pre><code>GET /notes/c99c5fd9-6392-46cf-9bd9-23072a7015ee
 
-    <h2>Overview</h2>
-    <p>
-      A serverless REST API supporting create, read, update, and delete operations for notes.
-      API Gateway handles routing/auth, Lambda executes business logic, and DynamoDB stores notes.
-      Designed to be low-cost, scalable, and easy to extend.
-    </p>
-
-    <h2>Architecture</h2>
-    <img src="diagram.png" alt="Notes API architecture diagram">
-
-    <h2>Screenshots</h2>
-    <img src="portfolio1.png" alt="Screenshot 1: API invocation">
-    <img src="portfolio2.png" alt="Screenshot 2: CLI/terminal test">
-    <img src="portfolio3.png" alt="Screenshot 3: DynamoDB items">
-    <img src="portfolio4.png" alt="Screenshot 4: Update/Delete flow">
-    <img src="portfolio5.png" alt="Screenshot 5: Error handling example">
-
-    <h2>Key Features</h2>
-    <ul>
-      <li>Serverless CRUD with AWS Lambda</li>
-      <li>Secure, versioned endpoints via API Gateway</li>
-      <li>DynamoDB single-table design for fast reads/writes</li>
-      <li>Low cost; scales to zero when idle</li>
-    </ul>
-
-    <div class="nav">
-      <a href="https://github.com/melshae2/notes-api">View GitHub Repo</a> ·
-      <a href="index.html">⬅ Back to Portfolio</a>
-    </div>
-  </div>
+{
+  "NotesID": "c99c5fd9-6392-46cf-9bd9-23072a7015ee",
+  "content": "hello from postman"
+}</code></pre>
+    <p><small>These examples use a sample ID and omit the deployment URL.</small></p>
+  </main>
+  <footer>
+    <a href="https://melshae2.github.io/#work">View my current work</a>
+    <a href="https://github.com/melshae2/Melshaer2.github.io">Walkthrough files on GitHub</a>
+  </footer>
 </body>
 </html>
